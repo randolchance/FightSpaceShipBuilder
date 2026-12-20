@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Character Encoding & Viewport -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
+
+
+    <!-- Primary Page Info -->
+    <title>Fight Space</title>
+    <meta name="description" content="Fight Space Battle Sim.">
+    <meta name="author" content="Randol Chance">
+
+    <!-- Theme & Mobile App Configuration -->
+    <meta name="theme-color" content="#000">
+    <meta name="application-name" content="Fight Space">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Fight Space">
+
+    <!-- Favicon & Icons -->
+    <!-- <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png"> -->
+
+    <!-- Web App Manifest (for PWA support) -->
+    <link rel="manifest" href="/manifest.json">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="/src/css/styles.css">
+
+    <!-- Import map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "zod": "/node_modules/zod/index.js",
+            "three": "/node_modules/three/build/three.module.js",
+            "three/webgpu": "./node_modules/three/build/three.webgpu.js",
+            "three/tsl": "./node_modules/three/build/three.tsl.js",
+            "three/examples/": "/node_modules/three/examples/"
+        }
+    }
+    </script>
+
+    <!-- JavaScript Entry Point -->
+    <script defer type="module" src="dist/js/app.js"></script>
+</head>
+<body>
+
+    <!-- App Header -->
+    <header>
+        <h1>FIGHT SPACE SHIP BUILDER</h1>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="app">
+        <div>
+            <!-- FILE -->
+                <!-- NEW SHIP -->
+                <!-- LOAD SHIP -->
+                <!-- SAVE SHIP -->
+                <!-- IMPORT SHIP -->
+                <!-- EXPORT SHIP -->
+            
+            <!-- EDIT -->
+                <!-- COPY -->
+                <!-- CUT -->
+                <!-- PASTE -->
+        </div>
+    </main>
+
+    <canvas id="ShipBuilderScene"></canvas>
+
+    <!-- App Footer -->
+    <footer>
+        <p>&copy; 2026 Randol Chance. All rights reserved.</p>
+    </footer>
+</body>
+</html>

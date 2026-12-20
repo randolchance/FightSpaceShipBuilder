@@ -1,0 +1,28 @@
+{
+  "name": "fightspaceshipbuilder",
+  "version": "1.0.0",
+  "description": "Tool for building ships for Fight Space",
+  "homepage": "https://github.com/randolchance/FightSpaceShipBuilder#readme",
+  "bugs": {
+    "url": "https://github.com/randolchance/FightSpaceShipBuilder/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/randolchance/FightSpaceShipBuilder.git"
+  },
+  "license": "ISC",
+  "author": "Randol Chance",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "three": "^0.187.0",
+    "zod": "^4.6.7"
+  }
+}
