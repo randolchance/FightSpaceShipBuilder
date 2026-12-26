@@ -365,8 +365,8 @@ class SceneController {
         const bounds = this.isInVoxelLayerMode() ? this.sizeInVoxels : this.size;
 
         const { lt, gteq } = Zip.ops;
-        const upperBoundCompare = [...Zip.compare(lt, vector, bounds)];
-        const lowerBoundCompare = [...Zip.compare(gteq, vector, [0,0,0])];
+        const upperBoundCompare = Zip.compare(lt, vector, bounds);
+        const lowerBoundCompare = Zip.compare(gteq, vector, [0,0,0]);
         return [...upperBoundCompare, ...lowerBoundCompare].every(Boolean);
     }
 
