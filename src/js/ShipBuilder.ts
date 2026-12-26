@@ -164,8 +164,8 @@ class ShipBuilder {
     private getMouseCurrent(event: MouseEvent) {
         const time = Date.now();
         const { width, height } = this.canvasSize;
-        const x = NormalisedCoordSchema.parse(2 * event.clientX / width - 1);
-        const y = NormalisedCoordSchema.parse(-2 * event.clientY / height + 1);
+        const x = NormalisedCoordSchema.parse(2 * event.offsetX / width - 1);
+        const y = NormalisedCoordSchema.parse(-2 * event.offsetY / height + 1);
         return { x, y, time };
     }
 
