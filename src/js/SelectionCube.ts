@@ -1,12 +1,9 @@
-import { BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, InstancedMesh, MeshStandardMaterial, Object3D, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, Color, Mesh, MeshStandardMaterial, Vector3 } from "three";
 import Faces from "./utils/Faces.js";
 import { CellVectorSchema, type CellVectorType } from "./types/CellVectorType.js";
 import { LayerModeSchema, LayerMode } from "./types/LayerMode.js";
-import nestedRange, { type NestedRangeArg } from "./utils/NestedRange.js";
-import Zip from "./utils/Zip.js";
 import z from "zod";
 import { coordRegex, makeCoord, type Coord } from "./types/CoordType.js";
-import type { PositiveType } from "./types/PositiveType.js";
 
 
 const currentDrawRegex = RegExp(`^${coordRegex.source}(\|${coordRegex.source})*$`);
@@ -56,20 +53,16 @@ function makeCubeGeometry() {
     return geometry;
 }
 
-const selectionCubeMaterial = new MeshStandardMaterial({transparent: true, opacity: 0.1, color: new Color(0xffffff), polygonOffset: true})
+const selectionCubeMaterial = new MeshStandardMaterial({transparent: true, opacity: 0.5, color: new Color(0xffffff), polygonOffset: true})
 
-const dummy = new Object3D();
-
-class SelectionCube extends InstancedMesh {
+class SelectionCube extends Mesh {
 
     private _layerMode = LayerMode.voxel;
 
     private _currentDraw: CurrentDrawType | null;
 
-    constructor(private _cellSize: CellVectorType, maxCount: PositiveType=2*16) {
-        super(makeCubeGeometry(), selectionCubeMaterial, maxCount);
-
-        this.instanceMatrix.setUsage( DynamicDrawUsage );
+    constructor(private _cellSize: CellVectorType) {
+        super(makeCubeGeometry(), selectionCubeMaterial);
 
         this._currentDraw = null;
 
@@ -82,9 +75,6 @@ class SelectionCube extends InstancedMesh {
 
     set layerMode(mode: LayerMode) {
         if (mode == this._layerMode) return;
-        
-        const scale = mode == LayerMode.voxel ? new Vector3(1,1,1) : new Vector3(...this._cellSize);
-        dummy.scale.copy(scale);
 
         this.reset();
 
@@ -103,28 +93,25 @@ class SelectionCube extends InstancedMesh {
         this._cellSize = cellSize;
     }
 
-    private _addInstance(vector: CellVectorType) {
-        this.count++;
-
+    private setPosition(vector: CellVectorType) {
         const position = new Vector3(...vector);
+
         if (this._layerMode == LayerMode.cell) {
             position.multiply(new Vector3(...this._cellSize));
         }
-
-        dummy.position.copy(position);
-        dummy.updateMatrix();
-
-        this.setMatrixAt(this.count, dummy.matrix);
+        
+        this.position.copy(position);
     }
 
-    private _addInstances(startVector: CellVectorType, endVector: CellVectorType) {
-        const ranges = [...Zip.zip(startVector, endVector)] as NestedRangeArg[];
-        nestedRange(...ranges).forEach( vector => this._addInstance(vector as CellVectorType));
+    private setScale(startVector: CellVectorType, endVector?: CellVectorType) {
+        this.scale.set(1,1,1);
+
+        if (endVector === undefined) return;
+
+        this.scale.subVectors(new Vector3(...endVector), new Vector3(...startVector)).addScalar(1);
     }
 
     reset() {
-        this.count = 0;
-
         this._currentDraw = null;
     }
 
@@ -133,14 +120,10 @@ class SelectionCube extends InstancedMesh {
         if (currentDraw == this._currentDraw) return;
 
         this._currentDraw = currentDraw;
+        
+        this.setPosition(startVector);
 
-        this.reset();
-
-        endVector === undefined ? this._addInstance(startVector) : this._addInstances(startVector, endVector);
-
-        this.instanceMatrix.needsUpdate = true;
-
-        this.computeBoundingSphere();
+        this.setScale(startVector, endVector);
     }
 }
 
