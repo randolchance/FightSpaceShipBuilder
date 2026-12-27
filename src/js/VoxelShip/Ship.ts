@@ -88,6 +88,8 @@ class Ship implements VoxelObject {
                 const neighbourCellCoord = this.voxelCells.cellCoord(neighbourVector);
                 if (neighbourCellCoord !== null) cellRedraws.add(neighbourCellCoord);
             }
+
+            cellRedraws.add(this.voxelCells.cellCoord(vector));
         }
 
         cellRedraws.values().forEach( coord => this.geometryManager.queueCellRedraw(coord) );
