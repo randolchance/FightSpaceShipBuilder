@@ -3,7 +3,8 @@ import Faces from "./utils/Faces.js";
 import { CellVectorSchema, type CellVectorType } from "./types/CellVectorType.js";
 import { LayerModeSchema, LayerMode } from "./types/LayerMode.js";
 import z from "zod";
-import { coordRegex, makeCoord, type Coord } from "./types/CoordType.js";
+import { coordRegex, makeCoord } from "./types/CoordType.js";
+import { axes } from "./types/Components.js";
 
 
 const currentDrawRegex = RegExp(`^${coordRegex.source}(\\|${coordRegex.source})*$`);
@@ -93,6 +94,31 @@ class SelectionCube extends Mesh {
         this._cellSize = cellSize;
     }
 
+    private setDraw(startVector: CellVectorType, endVector?: CellVectorType) {
+        if (endVector === undefined) {
+            this.setPosition(startVector);
+            this.setScale(startVector);
+
+            return;
+        }
+        
+        // Compute the bottom-left corner of the selection
+        const cornerVectorMin = [...startVector] as CellVectorType;
+        const cornerVectorMax = [...endVector] as CellVectorType;
+
+        let start: number;
+        let end: number;
+        for (const component of axes()) {
+            start = startVector.at(component)!;
+            end = endVector.at(component)!;
+            cornerVectorMin[component] = Math.min(start, end);
+            cornerVectorMax[component] = Math.max(start, end);
+        }
+        
+        this.setPosition(cornerVectorMin);
+        this.setScale(cornerVectorMin, cornerVectorMax);
+    }
+
     private setPosition(vector: CellVectorType) {
         const position = new Vector3(...vector);
 
@@ -120,10 +146,8 @@ class SelectionCube extends Mesh {
         if (currentDraw == this._currentDraw) return;
 
         this._currentDraw = currentDraw;
-        
-        this.setPosition(startVector);
 
-        this.setScale(startVector, endVector);
+        this.setDraw(startVector, endVector);
     }
 }
 
