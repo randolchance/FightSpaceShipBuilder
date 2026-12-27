@@ -6,7 +6,7 @@ import z from "zod";
 import { coordRegex, makeCoord, type Coord } from "./types/CoordType.js";
 
 
-const currentDrawRegex = RegExp(`^${coordRegex.source}(\|${coordRegex.source})*$`);
+const currentDrawRegex = RegExp(`^${coordRegex.source}(\\|${coordRegex.source})*$`);
 
 const CurrentDrawSchema = z.string().regex(currentDrawRegex);
 
