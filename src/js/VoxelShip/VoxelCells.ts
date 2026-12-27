@@ -50,7 +50,7 @@ class VoxelCells {
         return makeCoord([...Zip.number(Zip.ops.floorDiv, vector, VoxelCells.cellSize)] as CellVectorType);
     }
 
-    static vectorCoord(vector: CellVectorType) {
+    static voxelCoord(vector: CellVectorType) {
         return makeCoord([...Zip.number(Zip.ops.mod, vector, VoxelCells.cellSize)] as CellVectorType);
     }
 
@@ -139,8 +139,8 @@ class VoxelCells {
         return VoxelCells.cellCoord(vector);
     }
 
-    vectorCoord(vector: CellVectorType) {
-        return VoxelCells.vectorCoord(vector);
+    voxelCoord(vector: CellVectorType) {
+        return VoxelCells.voxelCoord(vector);
     }
 
     isEmpty(coord: Coord): boolean {
@@ -161,7 +161,7 @@ class VoxelCells {
             const vector = parseCoord(coord) as CellVectorType;
 
             const cellCoord = VoxelCells.cellCoord(vector);
-            const voxelCoord = VoxelCells.vectorCoord(vector);
+            const voxelCoord = VoxelCells.voxelCoord(vector);
             const voxelColour: Hex = this.getVoxel(cellCoord, voxelCoord, ignoreOutOfBounds);
             if (mode == DrawMode.erase || mode == DrawMode.toggle && Hex.compare(colour, voxelColour))
                 colour = Hex.empty;
