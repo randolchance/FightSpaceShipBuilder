@@ -89,6 +89,7 @@ class ShipBuilder {
         this.scene = sceneController.scene;
         this.controls = sceneController.controls;
         this.controls.mouseButtons = { RIGHT: MOUSE.ROTATE }
+        this.controls.addEventListener('change', this.onControlsChange);
 
         this.initHandlers();
 
@@ -189,6 +190,10 @@ class ShipBuilder {
             delete inputDeviceState.mousecurrent;
             delete inputDeviceState.mousedown;
         }
+    }
+
+    private onControlsChange = () => {
+        this.onHover();
     }
 
     private onMouseDown = (event: MouseEvent) => {
