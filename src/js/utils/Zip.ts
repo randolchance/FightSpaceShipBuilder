@@ -15,7 +15,7 @@ function* zip<T extends number | boolean>(...args: Array<Array<T> | Generator<T>
 const add = (a: number, b: number): number => a+b;
 const multiply = (a: number, b: number): number => a*b;
 const floorDiv = (a: number, b: number): number => Math.floor(a/b);
-const mod = (a: number, b: number): number => a%b;
+const mod = (a: number, b: number): number => ( ( a % b ) + b ) % b;
 const bitwiseAnd = (a: number, b: number): number => a&b;
 const bitwiseOr = (a: number, b: number): number => a|b;
 const max = (a: number, b: number): number => Math.max(a,b);
