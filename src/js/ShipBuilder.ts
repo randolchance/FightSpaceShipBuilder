@@ -239,13 +239,13 @@ class ShipBuilder {
 
         switch (this.sceneController.layerMode) {
             case LayerMode.voxel:
-                const voxelDraws = { draws: [{ coord: makeCoord(vector), colour: this._currentColour }], mode: this._drawMode } as VoxelDraws;
-                this.ship.drawVoxel(voxelDraws);
+                const voxelDraws = { draws: [{ coord: makeCoord(vector), colour: this._currentColour }], mode: this.drawMode } as VoxelDraws;
+                this.ship.drawVoxel(voxelDraws, this.layerMask);
                 break;
 
             case LayerMode.cell:
-                const hitboxDraws = { draws: [{ coord: makeCoord(vector) }], mode: this._drawMode } as HitboxDraws;
-                this.ship.drawHitbox(hitboxDraws);
+                const hitboxDraws = { draws: [{ coord: makeCoord(vector) }], mode: this.drawMode } as HitboxDraws;
+                this.ship.drawHitbox(hitboxDraws, this.layerMask);
                 break;
         }
     }
