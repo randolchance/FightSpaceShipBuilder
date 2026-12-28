@@ -77,6 +77,7 @@ class Ship implements VoxelObject {
     }
 
     drawVoxel(voxelDraws: VoxelDraws) {
+    drawVoxel(voxelDraws: VoxelDraws, layerMask?: LayerMaskType) {
         this.voxelCells.draw(voxelDraws);
 
         const { add } = Zip.ops;
@@ -92,7 +93,7 @@ class Ship implements VoxelObject {
             cellRedraws.add(this.voxelCells.cellCoord(vector));
         }
 
-        cellRedraws.values().forEach( coord => this.geometryManager.queueCellRedraw(coord) );
+        cellRedraws.values().forEach( coord => this.redrawCell(coord, layerMask) );
     }
 
     drawHitbox(hitboxDraws: HitboxDraws, layerMask?: LayerMaskType) {
