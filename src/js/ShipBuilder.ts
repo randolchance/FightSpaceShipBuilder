@@ -43,10 +43,9 @@ class ShipBuilder {
     private clickTimeout: ClickTimeout;
 
     private sceneController: SceneController;
-    private scene: Scene;
     private controls: OrbitControls;
 
-    private ship: Ship;
+    private _ship: Ship;
 
     private _currentColour = new Hex("#ffffff");
 
@@ -88,14 +87,16 @@ class ShipBuilder {
         const sceneController = new SceneController(canvas, [...size], cellSize);
         this.sceneController = sceneController;
 
-        this.scene = sceneController.scene;
         this.controls = sceneController.controls;
         this.controls.mouseButtons = { RIGHT: MOUSE.ROTATE }
         this.controls.addEventListener('change', this.onControlsChange);
 
         this.initHandlers();
 
-        this.ship = new Ship([...size]);
+        this._ship = new Ship([...size]);
+
+        this.sceneController.setSceneTarget(this._ship);
+
         this.paused = false;
 
         console.log("Initialised");
@@ -162,6 +163,17 @@ class ShipBuilder {
     get layerMask() {
         return this.sceneController.layerMask;
     }
+
+    get ship() {
+        return this._ship;
+    }
+
+    set ship(ship: Ship) {
+        this._ship = ship;
+
+        this.sceneController.setSceneTarget(ship);
+    }
+
     private *getCellPlaneCoords() {
         const axis = this.selectedPlaneAxis;
         const layer = this.selectedCellLayer;
