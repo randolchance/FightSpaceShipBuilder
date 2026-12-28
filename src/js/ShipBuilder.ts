@@ -57,6 +57,8 @@ class ShipBuilder {
         isDragging: false,
     };
 
+    private _paused = true;
+
     private _drawMode: DrawMode = DrawMode.override;
 
     private lastMousemoveEvent: MouseEvent | null = null;
@@ -94,9 +96,20 @@ class ShipBuilder {
         this.initHandlers();
 
         this.ship = new Ship([...size]);
+        this.paused = false;
 
         console.log("Initialised");
 
+    }
+
+    get paused() {
+        return this._paused;
+    }
+
+    set paused(pause: boolean) {
+        this._paused = Boolean(pause);
+        const animationFn = !pause ? this.update : null;
+        this.sceneController.renderer.setAnimationLoop( animationFn );
     }
 
     get inputDeviceState() {
@@ -323,13 +336,10 @@ class ShipBuilder {
         (isKeyModifier ? this._inputDeviceState.keyModifiers : this._inputDeviceState.keys).delete(key);
     }
 
-    private async update() {
-        const { promise, resolve } = Promise.withResolvers();
-        requestAnimationFrame(resolve);
-
-        await promise;
-
+    private update = () => {
         GeometryManager.update();
+
+        this.sceneController.update();
 
         this.update();
     }

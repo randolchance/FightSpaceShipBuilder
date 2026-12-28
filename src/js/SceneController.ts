@@ -75,8 +75,6 @@ class SceneController {
 
     private _lastTargetVector: CellVectorType | null = null;
 
-    private _paused = true;
-
     public renderer: WebGLRenderer;
     public scene: Scene;
     public canvas: HTMLCanvasElement;
@@ -131,19 +129,7 @@ class SceneController {
 
         this.hideLayerMode = HideLayerMode.none;
 
-        this.paused = false;
-
         console.log(this.scene);
-    }
-
-    get paused() {
-        return this._paused;
-    }
-
-    set paused(pause: boolean) {
-        this._paused = Boolean(pause);
-        const animationFn = !pause ? this.animate.bind(this) : null;
-        this.renderer.setAnimationLoop( animationFn );
     }
 
     get cameraMode() {
@@ -467,7 +453,7 @@ class SceneController {
         this.scene.add(voxelObject.object);
     }
 
-    animate() {
+    update() {
 
         this.timer.update();
         
