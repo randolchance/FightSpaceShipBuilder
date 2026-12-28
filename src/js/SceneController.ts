@@ -37,6 +37,8 @@ import { vectorsAreEqual } from './utils/compareVectors.js';
 import type { LayerMaskType } from './types/LayerMaskType.js';
 import range from './utils/Range.js';
 import { HideLayerMode, HideLayerModeSchema } from './types/HideLayerMode.js';
+import type { VoxelObject } from './types/VoxelObject.js';
+import type { UUID } from './types/UUID.js';
 
 
 enum CameraMode {
@@ -60,6 +62,8 @@ class SceneController {
     private _size: CellVectorType;
     private _cellSize: CellVectorType;
     private _sizeInVoxels: CellVectorType;
+
+    private _sceneTarget: UUID | null = null;
 
     private _selectedPlaneAxis = Components.z;
     private _selectedLayer = 0;
@@ -242,6 +246,10 @@ class SceneController {
         layerMask.set([mask], axis);
 
         return layerMask;
+    }
+
+    get sceneTarget() {
+        return this._sceneTarget;
     }
 
     private initSceneObjects() {
@@ -440,6 +448,23 @@ class SceneController {
         }
 
         this.selectionCube!.draw(startVector, endVector);
+    }
+
+    removeCurrentSceneTarget() {
+        const target = this.scene.getObjectByProperty("uuid", this.sceneTarget);
+        if (target === undefined) return;
+
+        this.scene.remove(target);
+    }
+
+    setSceneTarget(voxelObject: VoxelObject) {
+        this.removeCurrentSceneTarget();
+
+        this._sceneTarget = voxelObject.uuid;
+
+        this.resizeScene(voxelObject.size);
+
+        this.scene.add(voxelObject.object);
     }
 
     animate() {
