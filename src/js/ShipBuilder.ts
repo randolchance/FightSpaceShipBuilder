@@ -352,11 +352,9 @@ class ShipBuilder {
     }
 
     private update = () => {
-        GeometryManager.update();
+        //GeometryManager.update();
 
         this.sceneController.update();
-
-        this.update();
     }
 
     private async createNewShip(size: CellVectorType) {
