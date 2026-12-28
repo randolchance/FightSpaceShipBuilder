@@ -10,10 +10,35 @@ import type { HitboxDraw, HitboxDraws } from "../types/HitboxDraw.js";
 import { DrawMode } from "../types/DrawMode.js";
 import Zip from "../utils/Zip.js";
 import { directionsList } from "../utils/Directions.js";
-import { UUIDschema, type UUID } from "../types/UUID.js";
 import type { VoxelObject } from "../types/VoxelObject.js";
 import { makeCellID, type CellIDType } from "../types/CellID.js";
+import { DataTexture, Group, Mesh, MeshToonMaterial, NearestFilter } from "three";
+import type { UUID } from "../types/UUID.js";
 
+const DEFAULT_TEXTURE_STEPS = 5;
+
+function createTexture(steps=DEFAULT_TEXTURE_STEPS) {
+    const data = new Uint8Array(steps * 3);     // Steps * RGB values
+
+    for (let i = 0; i < steps; i++) {
+        const value = Math.round(i / (steps - 1) * 255);
+
+        for (let j = i * 3; j < 3; j++) data[j] = value;
+    }
+
+    const texture = new DataTexture(data);
+    texture.minFilter = texture.magFilter = NearestFilter;
+    texture.needsUpdate = true;
+    
+    return texture;
+}
+
+const material = new MeshToonMaterial({
+    depthTest: true,
+    depthWrite: true,
+    gradientMap: createTexture(),
+    vertexColors: true
+});
 
 
 class Ship implements VoxelObject {
@@ -22,9 +47,10 @@ class Ship implements VoxelObject {
     public voxelCells: VoxelCells;
     public cellHitboxes: BitBin;
 
-    public readonly uuid = UUIDschema.parse(undefined);
+    private _object: Group;
     
     constructor(size: CellVectorType) {
+        this._object = new Group();
 
         this.voxelCells = new VoxelCells(size);
 
@@ -32,6 +58,7 @@ class Ship implements VoxelObject {
 
         this.geometryManager = new GeometryManager(this);
 
+        this.generateObject();
     }
 
     private get indexSize() {
@@ -54,6 +81,10 @@ class Ship implements VoxelObject {
         return this.sizeX * (this.sizeY * z + y) + x;
     }
 
+    get uuid() {
+        return this._object.uuid as UUID;
+    }
+
     get size() {
         return this.voxelCells.size;
     }
@@ -70,13 +101,21 @@ class Ship implements VoxelObject {
         return this.size.at(Components.z)!;
     }
 
+    get object() {
+        return this._object;
+    }
+
     *getIds(): Generator<CellIDType, void, any> {
         const uuid = this.uuid;
         yield uuid as CellIDType;
         yield* this.voxelCells.data.keys().map( coord => makeCellID(uuid, coord)) as Generator<CellIDType, void, any>;
     }
 
-    drawVoxel(voxelDraws: VoxelDraws) {
+    generateObject() {
+        this.geometryManager.geometries.values()
+            .forEach( geometry => this.object.add(new Mesh(geometry, material)) );
+    }
+
     drawVoxel(voxelDraws: VoxelDraws, layerMask?: LayerMaskType) {
         this.voxelCells.draw(voxelDraws);
 
