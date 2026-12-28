@@ -159,6 +159,9 @@ class ShipBuilder {
         this.ship.redrawCells(this.getCellPlaneCoords(), this.sceneController.layerMask);
     }
 
+    get layerMask() {
+        return this.sceneController.layerMask;
+    }
     private *getCellPlaneCoords() {
         const axis = this.selectedPlaneAxis;
         const layer = this.selectedCellLayer;
