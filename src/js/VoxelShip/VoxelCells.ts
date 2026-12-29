@@ -2,7 +2,7 @@ import type { PositiveType } from "../types/PositiveType.js";
 import { CellVectorSchema, type CellVectorType } from "../types/CellVectorType.js";
 import { CoordSchema, makeCoord, parseCoord, type Coord } from "../types/CoordType.js";
 import VoxelCell from "./VoxelCell.js";
-import Hex from "../types/HexType.js";
+import Hex, { type RgbType } from "../types/HexType.js";
 import Zip from "../utils/Zip.js";
 import nestedRange from "../utils/NestedRange.js";
 import { type VoxelDraw, type VoxelDraws } from "../types/VoxelDraw.js";
@@ -94,7 +94,7 @@ class VoxelCells {
             return Hex.empty;
         }
 
-        return Hex.rgbToHex(cell.get(voxelCoord) as CellVectorType);
+        return Hex.rgbToHex([...cell.get(voxelCoord)] as RgbType);
     }
 
     private setVoxel(cellCoord: Coord, voxelCoord: Coord, group: Hex, ignoreOutOfBounds: boolean) {
