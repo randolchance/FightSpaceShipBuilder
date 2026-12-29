@@ -352,7 +352,7 @@ class ShipBuilder {
     }
 
     private update = () => {
-        //GeometryManager.update();
+        GeometryManager.update();
 
         this.sceneController.update();
     }
