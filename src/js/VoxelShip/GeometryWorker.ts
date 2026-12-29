@@ -1,12 +1,11 @@
-import type { PositiveType } from "../types/PositiveType.js";
 import nestedRange from "../utils/NestedRange.js";
 import Faces from "../utils/Faces.js";
 import Zip from "../utils/Zip.js";
 import type { CellVectorType } from "../types/CellVectorType.js";
 import type { GeometryWorkerData } from "./GeometryWorkerPool.js";
 import { getUUID } from "../types/CellID.js";
-import type ByteBin from "../utils/ByteBin.js";
-import type BitBin from "../utils/BitBin.js";
+import BitBin from "../utils/BitBin.js";
+import ByteBin from "../utils/ByteBin.js";
 
 
 class GeometryWorker {
@@ -26,19 +25,18 @@ class GeometryWorker {
 
         const isZero = (value: number) => value === 0;
 
-        const vectorToIndex = ([x, y, z]: CellVectorType) => {
-        return sizeX * (sizeY * z + y) + x;
-    }
+        const vectorToIndex = ([x, y, z]: CellVectorType) => sizeX * (sizeY * z + y) + x;
+
+        const bin = groupSize === null ? BitBin.makeFromData(data) :  ByteBin.makeFromData(data, groupSize);
 
         const voxelExists = (() => {
-            switch (data.kind) {
-                case 'bit':
-                    return (vector: CellVectorType) => data.get(vectorToIndex(vector));
-                case 'byte':
-                    return (vector: CellVectorType) => data.get(vectorToIndex(vector) * groupSize).every(isZero);
-                default:
-                    throw new Error("Unknown data structure. Not BitBin or ByteBin.");
+            switch (true) {
+                case bin instanceof BitBin || groupSize === null:
+                    return (vector: CellVectorType) => bin.get(vectorToIndex(vector));
+                case bin instanceof ByteBin:
+                    return (vector: CellVectorType) => bin.get(vectorToIndex(vector) * groupSize).every(isZero);
             }
+            throw new Error("Data is not a BitBin or a ByteBin.");
         })();
 
         let mask = [0,0,0];
@@ -71,8 +69,8 @@ class GeometryWorker {
         }
 
         const buildFaces = (() => {
-            switch (data.kind) {
-                case 'bit':
+            switch (true) {
+                case bin instanceof BitBin:
                     return (vector: CellVectorType) => {
                         if (!voxelExists(vector as CellVectorType)) return;
 
@@ -93,19 +91,19 @@ class GeometryWorker {
                             }
                         }
                     }
-                case 'byte':
+                case bin instanceof ByteBin:
                     return (vector: CellVectorType) => {
                         if (!voxelExists(vector as CellVectorType)) return;
 
                         for (const { normal, corners } of Faces) {
                             const neighbourVector = [...Zip.number(add, vector, normal)] as CellVectorType;
-                            const voxel = data.get(vectorToIndex(neighbourVector));
+                            const voxel = bin.get(vectorToIndex(neighbourVector));
                             if (!voxel.every(isZero)) continue;
 
                             const ghosted = isGhosted(vector as CellVectorType);
                             for (const corner of corners) {
                                 const position = [...Zip.number(add, vector, corner)];
-                                const colour = voxel.map( value => value/255 );
+                                const colour = [...voxel].map( value => value/255 );
                                 buildFace(ghosted)(position, normal, colour);
                             }
 
@@ -116,9 +114,8 @@ class GeometryWorker {
                             }
                         }
                     }
-                default:
-                    throw new Error("Unknown data structure. Not BitBin or ByteBin.");
             }
+            throw new Error("Data is not a BitBin or a ByteBin.");
         })();
         
         for (const vector of nestedRange(sizeX, sizeY, sizeZ)) buildFaces(vector as CellVectorType);
