@@ -4,7 +4,7 @@ import type { PositiveType } from "../types/PositiveType.js";
 import type { CellVectorType } from "../types/CellVectorType.js";
 import { parseCoord, type Coord } from "../types/CoordType.js";
 import ByteBin from "../utils/ByteBin.js";
-import Hex from "../types/HexType.js";
+import Hex, { RgbSchema, type RgbType } from "../types/HexType.js";
 
 type ByteBinGroupType = z.infer<typeof ByteBin.groupSchema>
 
