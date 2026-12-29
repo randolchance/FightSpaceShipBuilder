@@ -13,6 +13,8 @@ export const RgbSchema = z.tuple([
     ByteSchema
 ]);
 
+export type RgbType = z.infer<typeof RgbSchema>;
+
 const ScaledRgbColourSchema = z.number().min(0).max(1);
 
 export const ScaledRgbSchema = z.tuple([
@@ -20,8 +22,6 @@ export const ScaledRgbSchema = z.tuple([
     ScaledRgbColourSchema,
     ScaledRgbColourSchema
 ]);
-
-export type RgbType = z.infer<typeof RgbSchema>;
 
 
 class Hex {
