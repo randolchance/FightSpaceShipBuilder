@@ -31,7 +31,7 @@ class GeometryManager {
 
     static initialise(maxFacesPerCell: PositiveType) {
         this.maxFacesPerCell = maxFacesPerCell;
-        this._maxVerticesPerCell = 3 * maxFacesPerCell;
+        this._maxVerticesPerCell = 4 * maxFacesPerCell;
 
         const sharedIndices = new Uint16Array(this.maxFacesPerCell * 6);
         for (let i = 0; i < this.maxFacesPerCell; i++) {
