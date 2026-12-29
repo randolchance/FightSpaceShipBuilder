@@ -71,10 +71,10 @@ class VoxelCell {
     set(coord: Coord, colour: Hex) {
         const parsedCoord = this.coordToIndex(coord);
 
-        const currentHex = Hex.rgbToHex(Hex.schema.parse(this.data.get(parsedCoord)));
+        const currentHex = Hex.rgbToHex(RgbSchema.parse([...this.data.get(parsedCoord)]));
         if (currentHex.string === colour.string) return false;
         
-        this.data.set(this.coordToIndex(coord), colour.rgb as ByteBinGroupType);
+        this.data.set(this.coordToIndex(coord), colour);
 
         return true;
     }
