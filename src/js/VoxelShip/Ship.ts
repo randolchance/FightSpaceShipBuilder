@@ -116,6 +116,13 @@ class Ship implements VoxelObject {
         return this._object;
     }
 
+    isCellInBounds(vector: CellVectorType) {
+        const { lt, gteq } = Zip.ops;
+        const upperBoundCompare = Zip.compare(lt, vector, this.size);
+        const lowerBoundCompare = Zip.compare(gteq, vector, [0,0,0]);
+        return [...upperBoundCompare, ...lowerBoundCompare].every(Boolean);
+    }
+
     *getIds(): Generator<CellIDType, void, any> {
         const uuid = this.uuid;
         yield uuid as CellIDType;
@@ -136,11 +143,13 @@ class Ship implements VoxelObject {
         for (const vector of voxelDraws.draws.map( draw => parseCoord(draw.coord) as CellVectorType ) ) {
             for (const direction of directionsList) {
                 const neighbourVector = [...Zip.number(add, vector, direction as CellVectorType)] as CellVectorType;
-                const neighbourCellCoord = this.voxelCells.cellCoord(neighbourVector);
-                if (neighbourCellCoord !== null) cellRedraws.add(neighbourCellCoord);
+                const neighbourCellVector = VoxelCells.cellVector(neighbourVector);
+                if (!this.isCellInBounds(neighbourCellVector)) continue;
+
+                cellRedraws.add(makeCoord(neighbourCellVector));
             }
 
-            cellRedraws.add(this.voxelCells.cellCoord(vector));
+            cellRedraws.add(VoxelCells.cellCoord(vector));
         }
 
         cellRedraws.values().forEach( coord => this.redrawCell(coord, layerMask) );
