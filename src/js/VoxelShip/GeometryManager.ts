@@ -65,14 +65,30 @@ class GeometryManager {
         this.workerPool.enqueueJob(job);
     }
 
+    private static makeGeometry() {
+        const geometry = new BufferGeometry();
+        geometry.setIndex(GeometryManager.sharedIndicesAttr);
+
+        const positionBuffer = new BufferAttribute(new Float32Array(this._maxVerticesPerCell * 3), 3);
+        geometry.setAttribute('position', positionBuffer);
+
+        const normalBuffer = new BufferAttribute(new Float32Array(this._maxVerticesPerCell * 3), 3);
+        geometry.setAttribute('normal', normalBuffer);
+
+        const colorBuffer = new BufferAttribute(new Float32Array(this._maxVerticesPerCell * 3), 3);
+        geometry.setAttribute('color', colorBuffer);
+
+        return geometry;
+    }
+
     public readonly geometries: Map<CellIDType, BufferGeometry> = new Map();
 
     constructor(private voxelObject: VoxelObject) {
 
         this.geometries = new Map(voxelObject.getIds().map( (cellId: CellIDType) => {
-            return [ cellId, new BufferGeometry().setIndex(GeometryManager.sharedIndicesAttr) ] as const;
+            return [ cellId, GeometryManager.makeGeometry() ] as const;
         } ));
-        
+
     }
 
     queueCellRedraw(cellCoord: Coord, layerMask?: LayerMaskType) {
