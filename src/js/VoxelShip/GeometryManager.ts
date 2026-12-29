@@ -6,7 +6,6 @@ import { PositiveSchema, type PositiveType } from "../types/PositiveType.js";
 import { makeCellID, type CellIDType } from "../types/CellID.js";
 import { LayerMaskSchema, type LayerMaskType } from "../types/LayerMaskType.js";
 import type { CellRedrawType } from "../types/CellRedraw.js";
-import { Components } from "../types/Components.js";
 import type { VoxelObject } from "../types/VoxelObject.js";
 
 
