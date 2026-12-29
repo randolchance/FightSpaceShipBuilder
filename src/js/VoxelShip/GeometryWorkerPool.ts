@@ -1,7 +1,5 @@
 import type { BufferAttribute, BufferGeometry } from "three";
 import type { PositiveType } from "../types/PositiveType.js";
-import GeometryManager from "./GeometryManager.js";
-import range from "../utils/Range.js";
 import type { UUID } from "../types/UUID.js";
 import type { CellRedrawType } from "../types/CellRedraw.js";
 import { type CellIDType } from "../types/CellID.js";
