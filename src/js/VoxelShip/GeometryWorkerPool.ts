@@ -95,17 +95,33 @@ export class GeometryWorkerPool {
             });
         }
 
-        const worker = new GeometryWorkerInterface('GeometryWorker.js', { type: 'module' });
+        for (let i = 0; i < workerCount; i++) {
+            console.log(`Creating worker ${i+1} of ${workerCount}`);
+            const worker = new GeometryWorkerInterface(new URL('./GeometryWorker.js', import.meta.url), {type:'module'});
 
-        worker.onmessage = (e) => {
-            if (e.data.error) {
-                throw new Error(e.data.error);
-            }
+            worker.onmessage = (e) => {
+                if (e.data.error) throw new Error(e.data.error);
 
-            worker.onmessage = (e) => this.handleWorkerDone(worker, e.data);
+                console.log("Job done!");
+
+                this.handleWorkerDone(worker, e.data);
+            };
+
+            worker.addEventListener('error', (event) => {
+                console.error('Worker failed to start: ', event.message, event);
+            });
+
+            worker.addEventListener('unhandledrejection', (event) => {
+                console.error('Worker async error:', event);
+            });
+            
+            worker.addEventListener('message', (e) => {
+                console.log('FROM WORKER:', e.data.msg);
+            });
+
 
             this.idleWorkers.push(worker);
-        };
+        }
     }
 
     enqueueJob(job: Job) {
