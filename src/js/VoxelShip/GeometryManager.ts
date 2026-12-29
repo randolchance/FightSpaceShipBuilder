@@ -98,7 +98,7 @@ class GeometryManager {
         
         const cellId = makeCellID(uuid, cellCoord);
         const geometry = this.geometries.get(cellId);
-        const data = voxelCells.getCellData(cellCoord);
+        const data = voxelCells.getCellData(cellCoord)!.data;
         if (!geometry || !data) return;
 
         const { groupSize, sizeX, sizeY, sizeZ } = voxelCells;
@@ -113,10 +113,10 @@ class GeometryManager {
         const geometry = this.geometries.get(cellId);
         if (!geometry) return;
 
-        const { groupSize, sizeX, sizeY, sizeZ } = this.voxelObject.voxelCells;
-        const params = { groupSize, sizeX, sizeY, sizeZ };
+        const { sizeX, sizeY, sizeZ } = this.voxelObject;
+        const params = { groupSize: null, sizeX, sizeY, sizeZ };
 
-        const cellDraw = { cellId, data: this.voxelObject.cellHitboxes, layerMask } as CellRedrawType;
+        const cellDraw = { cellId, data: this.voxelObject.cellHitboxes.data, layerMask } as CellRedrawType;
         GeometryManager.enqueueJob({ cellDraw, geometry, params } as Job);
     }
 }

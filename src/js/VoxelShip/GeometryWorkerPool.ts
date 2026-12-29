@@ -11,7 +11,7 @@ type BufferPoolItem = {
 }
 
 export type CellParams = {
-    groupSize: PositiveType
+    groupSize: PositiveType | null,
     sizeX: PositiveType,
     sizeY: PositiveType,
     sizeZ: PositiveType,
