@@ -155,6 +155,7 @@ export class GeometryWorkerPool {
                     positions: buffers.positions,
                     normals: buffers.normals,
                     colours: buffers.colours,
+                    params: state.params,
                 } as GeometryWorkerData,
                 [ buffers.positions.buffer, buffers.normals.buffer, buffers.colours.buffer ]
             );
