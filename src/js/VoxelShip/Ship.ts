@@ -33,11 +33,22 @@ function createTexture(steps=DEFAULT_TEXTURE_STEPS) {
     return texture;
 }
 
+const texture = createTexture();
+
 const material = new MeshToonMaterial({
     depthTest: true,
     depthWrite: true,
-    gradientMap: createTexture(),
-    vertexColors: true
+    gradientMap: texture,
+    vertexColors: true,
+});
+
+const ghostedMaterial = new MeshToonMaterial({
+    depthTest: true,
+    depthWrite: true,
+    gradientMap: texture,
+    vertexColors: true,
+    opacity: 0.4,
+    transparent: true,
 });
 
 
@@ -113,7 +124,7 @@ class Ship implements VoxelObject {
 
     generateObject() {
         this.geometryManager.geometries.values()
-            .forEach( geometry => this.object.add(new Mesh(geometry, material)) );
+            .forEach( geometry => this.object.add(new Mesh(geometry, [material, ghostedMaterial])) );
     }
 
     drawVoxel(voxelDraws: VoxelDraws, layerMask?: LayerMaskType) {
