@@ -9,6 +9,10 @@ type BinSize = z.infer<typeof BinSizeSchema>;
 
 class BitBin {
 
+    static makeFromData(data: Uint8Array) {
+        return new BitBin(data.byteLength).setData(data);
+    }
+
     private _data: Uint8Array;
 
     public readonly kind = "bit";
@@ -28,7 +32,17 @@ class BitBin {
     }
 
     get size() {
-        return this.bytes * 8;
+        return this.bytes;
+    }
+
+    getData() {
+        return new Uint8Array(this._data);
+    }
+
+    setData(data: Uint8Array) {
+        this._data.set(data, 0);
+
+        return this;
     }
 
     get(binIndex: BinSize) {

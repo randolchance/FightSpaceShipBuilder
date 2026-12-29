@@ -12,8 +12,11 @@ type GroupType = z.infer<typeof GroupSchema>;
 class ByteBin {
     public static readonly groupSchema = GroupSchema;
 
-    private bin: ArrayBuffer;
-    private view: DataView;
+    static makeFromData(data: Uint8Array, groupSize: BinSize) {
+        return new ByteBin(data.byteLength, groupSize).setData(data);
+    }
+
+    private _data: Uint8Array;
 
     public readonly kind = "byte";
 
@@ -23,38 +26,28 @@ class ByteBin {
 
         this.size = groups * groupSize;
 
-        this.bin = new ArrayBuffer(this.size);
-
-        this.view = new DataView(this.bin);
+        this._data = new Uint8Array(this.size);
 
     }
 
     private getByte(index: BinSize) {
-        return this.view.getInt8(index) as ByteType;
+        return this._data.at(index) as ByteType;
     }
 
     private setByte(index: BinSize, byte: ByteType) {
-        this.view.setInt8(index, byte);
+        this._data.set([byte], index);
     }
 
     private setByDataView(groupIndex: BinSize, data: DataView) {
-        const srcBytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
-
-        const destBytes = new Uint8Array(this.view.buffer, groupIndex * this.groupSize, this.groupSize);
-        destBytes.set(srcBytes, groupIndex);
-    }
-
-    private setByArray(groupIndex: BinSize, data: GroupType) {
-        data.forEach( (byte: ByteType) => {
-            this.view.setInt8(groupIndex, byte);
-        } );
+        this.setData(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), groupIndex);
     }
 
     private setByHexString(groupIndex: BinSize, hexString: string) {
-        const srcBytes = Uint8Array.fromHex(hexString);
+        this.setData(Uint8Array.fromHex(hexString), groupIndex);
+    }
 
-        const destBytes = new Uint8Array(this.view.buffer, groupIndex * this.groupSize, this.groupSize);
-        destBytes.set(srcBytes, groupIndex);
+    get data() {
+        return this._data;
     }
 
     toJSON() {
@@ -66,15 +59,22 @@ class ByteBin {
     }
 
     getData() {
-        return new Uint8Array(this.view.buffer);
+        return new Uint8Array(this._data);
     }
 
-    get(groupIndex: BinSize): Array<ByteType> {
-        const srcBytes = new Uint8Array(this.view.buffer, groupIndex * this.groupSize, this.groupSize);
-        return Array.from(srcBytes);
+    setData(data: Uint8Array, groupIndex: BinSize=0) {
+        this._data.set(data, groupIndex);
+
+        return this;
     }
 
-    set(groupIndex: BinSize, data: DataView | GroupType | Hex) {
+    get(groupIndex: BinSize): Uint8Array {
+        const start = groupIndex * this.groupSize;
+        const end = start + this.groupSize;
+        return new Uint8Array(this._data.slice(start, end));
+    }
+
+    set(groupIndex: BinSize, data: DataView | Hex) {
         switch (true) {
             case data instanceof DataView:
                 if (data.byteLength !== this.groupSize)
@@ -82,16 +82,10 @@ class ByteBin {
 
                 return this.setByDataView(groupIndex, data);
 
-            case data instanceof Array:
-                if (data.length !== this.groupSize)
-                    throw new RangeError(`The passed GroupType should be the size of this ByteBin's group (${this.groupSize})`);
-
-                return this.setByArray(groupIndex, data);
-
             case data instanceof Hex:
                 const string = data.string.slice(1);
                 if (data.string.slice(1).length !== 2*this.groupSize)
-                    throw new RangeError(`The passed Hex should be the 2 times the size of this ByteBin's group (${this.groupSize})`);
+                    throw new RangeError(`The passed Hex should be 2 times the size of this ByteBin's group (${this.groupSize})`);
 
                 return this.setByHexString(groupIndex, string);
         }
