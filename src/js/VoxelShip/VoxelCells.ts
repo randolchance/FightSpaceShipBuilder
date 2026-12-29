@@ -46,12 +46,20 @@ class VoxelCells {
         this._initialised = true;
     }
 
+    static cellVector(vector: CellVectorType) {
+        return [...Zip.number(Zip.ops.floorDiv, vector, VoxelCells.cellSize)] as CellVectorType;
+    }
+
+    static voxelVector(vector: CellVectorType) {
+        return [...Zip.number(Zip.ops.mod, vector, VoxelCells.cellSize)] as CellVectorType;
+    }
+
     static cellCoord(vector: CellVectorType) {
-        return makeCoord([...Zip.number(Zip.ops.floorDiv, vector, VoxelCells.cellSize)] as CellVectorType);
+        return makeCoord(this.cellVector(vector));
     }
 
     static voxelCoord(vector: CellVectorType) {
-        return makeCoord([...Zip.number(Zip.ops.mod, vector, VoxelCells.cellSize)] as CellVectorType);
+        return makeCoord(this.voxelVector(vector));
     }
 
     public readonly data: Map<Coord, VoxelCell> = new Map();
