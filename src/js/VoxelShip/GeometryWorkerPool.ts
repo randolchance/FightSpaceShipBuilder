@@ -232,6 +232,8 @@ export class GeometryWorkerPool {
                 colours: oldCol,
             });
 
+            geometry.computeBoundingSphere();
+
             uploaded++;
         }
     }
