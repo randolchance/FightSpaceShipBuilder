@@ -96,12 +96,13 @@ class GeometryWorker {
                     }
                 case bin instanceof ByteBin:
                     return (vector: CellVectorType) => {
-                        if (!voxelExists(vector as CellVectorType)) return;
+                        const voxel = bin.get(vectorToIndex(vector));
+                        if (voxel.every(isZero)) return;
 
                         for (const { normal, corners } of Faces) {
                             const neighbourVector = [...Zip.number(add, vector, normal)] as CellVectorType;
-                            const voxel = bin.get(vectorToIndex(neighbourVector));
-                            if (!voxel.every(isZero)) continue;
+                            const neighbourVoxel = bin.get(vectorToIndex(neighbourVector));
+                            if (!neighbourVoxel.every(isZero)) continue;
 
                             const ghosted = isGhosted(vector as CellVectorType);
                             for (const corner of corners) {
