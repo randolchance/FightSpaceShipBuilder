@@ -39,11 +39,11 @@ class ByteBin {
     }
 
     private setByDataView(groupIndex: BinSize, data: DataView) {
-        this.setData(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), groupIndex);
+        this.setData(new Uint8Array(data.buffer, data.byteOffset, data.byteLength), groupIndex * this.groupSize);
     }
 
     private setByHexString(groupIndex: BinSize, hexString: string) {
-        this.setData(Uint8Array.fromHex(hexString), groupIndex);
+        this.setData(Uint8Array.fromHex(hexString), groupIndex * this.groupSize);
     }
 
     get data() {
