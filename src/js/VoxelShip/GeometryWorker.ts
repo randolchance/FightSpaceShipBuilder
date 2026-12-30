@@ -3,9 +3,10 @@ import Faces from "../utils/Faces.js";
 import Zip from "../utils/Zip.js";
 import type { CellVectorType } from "../types/CellVectorType.js";
 import type { GeometryWorkerData } from "./GeometryWorkerPool.js";
-import { getUUID } from "../types/CellID.js";
+import { getCoord, getUUID } from "../types/CellID.js";
 import BitBin from "../utils/BitBin.js";
 import ByteBin from "../utils/ByteBin.js";
+import { parseCoord, type Coord } from "../types/CoordType.js";
 
 
 class GeometryWorker {
@@ -67,6 +68,8 @@ class GeometryWorker {
                     ghostedOffset += 3;
                 }
         }
+        
+        const cellVector = [...Zip.number(Zip.ops.multiply, parseCoord(getCoord(cellId) as Coord), [sizeX,sizeY,sizeZ])]; 
 
         const buildFaces = (() => {
             switch (true) {
@@ -80,7 +83,7 @@ class GeometryWorker {
 
                             const ghosted = isGhosted(vector as CellVectorType);
                             for (const corner of corners) {
-                                const position = [...Zip.number(add, vector, corner)];
+                                const position = [...Zip.number(add, vector, corner, cellVector)];
                                 buildFace(ghosted)(position, normal);
                             }
 
@@ -102,7 +105,7 @@ class GeometryWorker {
 
                             const ghosted = isGhosted(vector as CellVectorType);
                             for (const corner of corners) {
-                                const position = [...Zip.number(add, vector, corner)];
+                                const position = [...Zip.number(add, vector, corner, cellVector)];
                                 const colour = [...voxel].map( value => value/255 );
                                 buildFace(ghosted)(position, normal, colour);
                             }
