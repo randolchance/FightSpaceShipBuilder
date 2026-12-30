@@ -35,7 +35,7 @@ class GeometryWorker {
                 case bin instanceof BitBin || groupSize === null:
                     return (vector: CellVectorType) => bin.get(vectorToIndex(vector));
                 case bin instanceof ByteBin:
-                    return (vector: CellVectorType) => bin.get(vectorToIndex(vector) * groupSize).every(isZero);
+                    return (vector: CellVectorType) => !bin.get(vectorToIndex(vector) * groupSize).every(isZero);
             }
             throw new Error("Data is not a BitBin or a ByteBin.");
         })();
