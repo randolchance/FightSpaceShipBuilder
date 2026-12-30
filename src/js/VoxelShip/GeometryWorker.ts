@@ -73,7 +73,7 @@ class GeometryWorker {
 
         const buildFaces = (() => {
             switch (true) {
-                case bin instanceof BitBin:
+                case bin instanceof BitBin || groupSize === null:
                     return (vector: CellVectorType) => {
                         if (!voxelExists(vector as CellVectorType)) return;
 
