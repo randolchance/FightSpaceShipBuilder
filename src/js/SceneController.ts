@@ -15,9 +15,6 @@ import {
     Group,
     Plane,
     AmbientLight,
-    Mesh,
-    BoxGeometry,
-    MeshStandardMaterial,
 } from 'three';
 
 import {
