@@ -45,10 +45,7 @@ export type GeometryWorkerResult = {
     data: GeometryWorkerResultData
 }
 
-function swapAttributeArray(
-    attr: BufferAttribute,
-    nextArray: Float32Array
-): Float32Array {
+function swapAttributeArray( attr: BufferAttribute, nextArray: Float32Array ): Float32Array {
     const prevArray = attr.array as Float32Array;
     (attr as unknown as { array: Float32Array }).array = nextArray;
     attr.needsUpdate = true;
