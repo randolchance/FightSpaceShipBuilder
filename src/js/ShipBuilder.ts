@@ -25,7 +25,7 @@ const DEFAULT_SIZE = new Array(3).fill(DEFAULT_DIMENSION) as CellVectorType;
 const DEFAULT_CELL_DIMENSION = 8;
 const DEFAULT_CELL_SIZE = new Array(3).fill(DEFAULT_CELL_DIMENSION) as CellVectorType;
 
-const DEFAULT_CLICK_TIMEOUT = 250;  //ms
+const DEFAULT_CLICK_TIMEOUT = 50;  //ms
 
 const ClickTimeoutSchema = z.number().min(0);
 type ClickTimeout = z.infer<typeof ClickTimeoutSchema>;
@@ -63,7 +63,8 @@ class ShipBuilder {
     private lastMousemoveEvent: MouseEvent | null = null;
     private isRaytracing = false;
 
-    private dragStartVector: CellVectorType | null = null;
+    private currentVector: CellVectorType | null = null;
+    private startVector: CellVectorType | null = null;
 
     constructor(private canvas: HTMLCanvasElement, params: ShipBuilderParams={}) {
         params.clickTimeout = params.clickTimeout
@@ -231,6 +232,8 @@ class ShipBuilder {
         this._inputDeviceState.mousebuttons = MouseButtonsSchema.parse(event.buttons);
 
         if (event.buttons & MouseButtons.right) return;
+
+        this.currentVector = this.startVector = this.sceneController.raytracePoint(mousecurrent);
     }
 
     private onMouseMove = (event: MouseEvent) => {
@@ -238,6 +241,8 @@ class ShipBuilder {
 
         const mousecurrent = this.getMouseCurrent(event);
         this._inputDeviceState.mousecurrent = mousecurrent;
+
+        this.currentVector = this.sceneController.raytracePoint(mousecurrent);
 
         if (this.isDragging) {
             if (!this._inputDeviceState.isDragging) this.onDragStart();
@@ -256,13 +261,15 @@ class ShipBuilder {
 
         delete inputDeviceState.mousecurrent;
         delete inputDeviceState.mousedown;
+
+        this.startVector = null;
     }
 
     private onClick = () => {
         const { mousedown } = this._inputDeviceState;
         if (!mousedown) return;
-
-        const vector = this.sceneController.raytracePoint(mousedown);
+        
+        const vector = this.currentVector;
         if (!vector) return;
 
         switch (this.sceneController.layerMode) {
@@ -279,25 +286,16 @@ class ShipBuilder {
     }
 
     private onHover() {
-        const { mousecurrent } = this._inputDeviceState;
-        if (!mousecurrent) return;
+        if (!this.currentVector) return;
 
-        const vector = this.sceneController.raytracePoint(mousecurrent);
-        if (!vector) return;
-
-        this.sceneController.highlight(vector);
+        this.sceneController.highlight(this.currentVector);
     }
 
     private onDragStart = () => {
         const { mousecurrent } = this._inputDeviceState;
         if (!mousecurrent) return;
 
-        const voxelVector = this.sceneController.raytracePoint(mousecurrent);
-        if (!voxelVector) return;
-
         this._inputDeviceState.isDragging = true;
-
-        this.dragStartVector = voxelVector;
 
         // Do something with this
     }
@@ -314,15 +312,10 @@ class ShipBuilder {
 
         this.isRaytracing = false;
 
-        const { mousecurrent } = this._inputDeviceState;
-        if (!mousecurrent) return;
+        if (!this.startVector) throw new Error("No startVector set.");
+        else if (!this.currentVector)throw new Error("No currentVector set.");
 
-        const voxelVector = this.sceneController.raytracePoint(mousecurrent);
-        if (!voxelVector) return;
-
-        if (!this.dragStartVector) throw new Error("No dragStartVector set.");
-
-        this.sceneController.highlight(this.dragStartVector, voxelVector);
+        this.sceneController.highlight(this.startVector, this.currentVector);
     }
 
     private onDragEnd = () => {
@@ -330,12 +323,8 @@ class ShipBuilder {
 
         const { mousecurrent } = this._inputDeviceState;
         if (!mousecurrent) return;
-
-        const voxelVector = this.sceneController.raytracePoint(mousecurrent);
         
-        
-        
-        this.dragStartVector = null;
+        // Do something with this
     }
 
     private onKeyDown = (event: KeyboardEvent) => {
